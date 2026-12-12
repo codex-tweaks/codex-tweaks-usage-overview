@@ -633,7 +633,10 @@ export function activate({ api, id, root }) {
     return (
       [...document.querySelectorAll('[role="menuitem"]')].find((item) => {
         const text = item.textContent.trim();
-        return text.startsWith("使用情况") || /^Usage(?:\s|$)/i.test(text);
+        return (
+          text.startsWith("管理用量") ||
+          /^Manage usage(?:\s|$)/i.test(text)
+        );
       }) ?? null
     );
   }
@@ -680,15 +683,15 @@ export function activate({ api, id, root }) {
     try {
       let usageItem = getUsageMenuItem();
       if (!usageItem) {
-        const profileButton = [
-          ...document.querySelectorAll("button[aria-label]"),
-        ].find((button) =>
-          /个人资料菜单|profile menu/i.test(
-            button.getAttribute("aria-label") ?? "",
-          ),
+        const usageButton = [
+          ...document.querySelectorAll('button[aria-haspopup="menu"][aria-label]'),
+        ].find(
+          (button) =>
+            isVisible(button) &&
+            /^(?:用量|Usage)$/i.test((button.getAttribute("aria-label") ?? "").trim()),
         );
-        if (!(profileButton instanceof HTMLElement)) return;
-        dispatchPointerClick(profileButton);
+        if (!(usageButton instanceof HTMLElement)) return;
+        dispatchPointerClick(usageButton);
         usageItem = await waitForUsageMenuItem();
       }
 
